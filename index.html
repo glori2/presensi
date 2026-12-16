@@ -295,7 +295,13 @@
 
                 <!-- Sub-tab 2: Jurnal Harian -->
                 <div id="emp-subtab-jurnal" class="employee-subtab-panel" style="display: none;">
-                    <div class="dashboard-grid">
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 12px;">
+                        <button id="btn-jurnal-v1" class="btn btn-primary" style="flex: 1; border-radius: 8px;" onclick="switchJurnalVersion('v1')">Jurnal Bebas (Lama)</button>
+                        <button id="btn-jurnal-v2" class="btn btn-secondary" style="flex: 1; border-radius: 8px; border: 1px solid #3b82f6;" onclick="switchJurnalVersion('v2')">Jurnal Matrik Tukin (V2 Beta)</button>
+                    </div>
+
+                    <!-- JURNAL LAMA (V1) -->
+                    <div id="jurnal-v1-container" class="dashboard-grid">
                         <!-- Left: Input Jurnal -->
                         <div class="glass-card">
                             <h2 class="card-title">Input Jurnal Aktivitas Harian</h2>
@@ -343,6 +349,106 @@
                                     </thead>
                                     <tbody id="personal-journal-body"></tbody>
                                 </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JURNAL V2 (MATRIK TUKIN) -->
+                    <div id="jurnal-v2-container" style="display: none;">
+                        <div class="dashboard-grid">
+                            <!-- Left: Input Jurnal V2 -->
+                            <div class="glass-card">
+                                <h2 class="card-title">Input Jurnal V2 (Matrik Tukin)</h2>
+                                <div class="attendance-console">
+                                    <div class="form-group">
+                                        <label>Tanggal & Jam Kegiatan</label>
+                                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem;">
+                                            <input type="date" class="form-input" id="jv2-date" onchange="handleOutputIndikatorChange()">
+                                            <input type="time" class="form-input" id="jv2-start-time" onchange="calcDurationV2()">
+                                            <input type="time" class="form-input" id="jv2-end-time" onchange="calcDurationV2()">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Rencana Kegiatan (Master Kinerja)</label>
+                                        <select class="form-input" id="jv2-rencana" onchange="handleRencanaKegiatanChange()">
+                                            <option value="">-- Pilih Rencana Kegiatan --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Output / Indikator</label>
+                                        <select class="form-input" id="jv2-output" onchange="handleOutputIndikatorChange()">
+                                            <option value="">-- Pilih Output --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Target Bulanan & Satuan</label>
+                                        <div style="display: flex; gap: 0.5rem; color: var(--text-secondary); font-size: 0.8rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                                            <span id="jv2-target-label">Pilih output untuk melihat target</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Realisasi</label>
+                                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                            <input type="number" class="form-input" id="jv2-realisasi" step="0.5" placeholder="Contoh: 1">
+                                            <span id="jv2-satuan-label" style="font-size: 0.8rem; color: var(--text-secondary);">Satuan</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Kategori & Lokasi</label>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                            <select class="form-input" id="jv2-kategori">
+                                                <option value="Pelayanan">Pelayanan</option>
+                                                <option value="Administrasi">Administrasi</option>
+                                                <option value="Kewilayahan">Kewilayahan</option>
+                                                <option value="Keuangan">Keuangan</option>
+                                                <option value="Perencanaan">Perencanaan</option>
+                                                <option value="Rapat/Koordinasi">Rapat/Koordinasi</option>
+                                                <option value="Monitoring/Evaluasi">Monitoring/Evaluasi</option>
+                                                <option value="Pemberdayaan">Pemberdayaan</option>
+                                                <option value="Lapangan">Lapangan</option>
+                                                <option value="Lainnya">Lainnya</option>
+                                            </select>
+                                            <input type="text" class="form-input" id="jv2-lokasi" placeholder="Lokasi (Opsional)">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Uraian Pelaksanaan</label>
+                                        <input type="text" class="form-input" id="jv2-uraian" placeholder="Jelaskan detail yang dikerjakan">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Bukti / Link Dokumen (Opsional)</label>
+                                        <input type="url" class="form-input" id="jv2-bukti" placeholder="https://link-drive...">
+                                    </div>
+                                    
+                                    <!-- Hidden metadata inputs -->
+                                    <input type="hidden" id="jv2-master-id">
+                                    <input type="hidden" id="jv2-satuan">
+                                    <input type="hidden" id="jv2-target-bulanan">
+                                    <input type="hidden" id="jv2-durasi">
+
+                                    <button class="btn btn-secondary" style="border: 1px solid #3b82f6;" onclick="submitJurnalV2()">Kirim Jurnal (V2 Demo)</button>
+                                </div>
+                            </div>
+
+                            <!-- Right: Riwayat Jurnal V2 -->
+                            <div class="glass-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                                    <h2 class="card-title" style="margin-bottom: 0;">Riwayat Jurnal Matrik (V2)</h2>
+                                </div>
+                                <div class="table-container">
+                                    <table class="table" id="personal-journal-v2-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Waktu</th>
+                                                <th>Rencana & Output</th>
+                                                <th>Realisasi (Satuan)</th>
+                                                <th>Uraian</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="personal-journal-v2-body"></tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -495,8 +601,12 @@
                         <span class="type-label">Monitor & Registrasi</span>
                     </label>
                     <label class="type-option">
+                        <input type="radio" name="admin_subtab" value="jurnal-v2" onchange="switchAdminSubtab('jurnal-v2')">
+                        <span class="type-label">Jurnal V2 (Beta)</span>
+                    </label>
+                    <label class="type-option">
                         <input type="radio" name="admin_subtab" value="persetujuan" onchange="switchAdminSubtab('persetujuan')">
-                        <span class="type-label">Persetujuan Jurnal</span>
+                        <span class="type-label">Jurnal Lama</span>
                     </label>
                     <label class="type-option">
                         <input type="radio" name="admin_subtab" value="tukin" onchange="switchAdminSubtab('tukin')">
@@ -537,7 +647,9 @@
                         <div class="glass-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 10px;">
                                 <h2 class="card-title" style="margin-bottom: 0;">Monitoring Kehadiran Real-time</h2>
-                                <div class="admin-header-actions">
+                                <div class="admin-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <label for="attendance-period" style="font-size:0.85rem; color:var(--text-secondary);">Periode:</label>
+                                    <input type="month" class="form-input" id="attendance-period" style="width:auto; min-width:155px;" aria-label="Pilih bulan dan tahun rekap presensi">
                                     <button class="btn btn-success" style="width: auto; padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="exportToExcel()">Export Excel</button>
                                     <button class="btn btn-checkout" style="width: auto; padding: 0.5rem 1rem; font-size: 0.85rem; background: rgba(255,255,255,0.05); color: #fff;" onclick="exportToCSV()">Export CSV</button>
                                 </div>
@@ -652,7 +764,100 @@
                     </div>
                 </div>
 
-                <!-- Admin Sub-tab 2: Persetujuan Jurnal -->
+                <!-- Admin Sub-tab 1.5: Jurnal V2 (Beta) -->
+                <div id="admin-subtab-jurnal-v2" class="admin-subtab-panel" style="display: none;">
+                    
+                    <!-- Dashboard Ringkasan -->
+                    <div class="stats-grid" style="margin-bottom: 1.5rem;">
+                        <div class="stat-card">
+                            <div class="stat-value" id="jv2-admin-diajukan">0</div>
+                            <div class="stat-label">Menunggu Verifikasi</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="jv2-admin-disetujui">0</div>
+                            <div class="stat-label">Disetujui</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="jv2-admin-revisi">0</div>
+                            <div class="stat-label">Revisi</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="jv2-admin-ditolak">0</div>
+                            <div class="stat-label">Ditolak</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 12px;">
+                        <button id="btn-admin-jv2-list" class="btn btn-primary" style="flex: 1; border-radius: 8px;" onclick="switchAdminJurnalV2View('list')">Daftar Verifikasi Jurnal</button>
+                        <button id="btn-admin-jv2-rekap" class="btn btn-secondary" style="flex: 1; border-radius: 8px; border: 1px solid #3b82f6;" onclick="switchAdminJurnalV2View('rekap')">Rekap Kinerja Bulanan</button>
+                    </div>
+
+                    <!-- View 1: Verifikasi Table -->
+                    <div id="admin-jv2-list-view" class="glass-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+                            <h2 class="card-title" style="margin-bottom: 0;">Verifikasi Jurnal Matrik V2</h2>
+                            <!-- Filter -->
+                            <div style="display: flex; gap: 0.5rem;">
+                                <select id="jv2-filter-status" class="form-input" onchange="renderAdminJurnalV2()">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="Diajukan">Diajukan</option>
+                                    <option value="Disetujui">Disetujui</option>
+                                    <option value="Revisi">Revisi</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                            <table class="table" id="admin-jv2-table" style="min-width: 720px;">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Pegawai & Jabatan</th>
+                                        <th>Rencana / Output</th>
+                                        <th>Capaian</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-jv2-body"></tbody>
+                            </table>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 1rem; text-align: center;">// DEMO ONLY — verification is not server-authorized.</p>
+                    </div>
+
+                    <!-- View 2: Rekap Kinerja -->
+                    <div id="admin-jv2-rekap-view" style="display: none;">
+                        <div class="glass-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+                                <h2 class="card-title" style="margin-bottom: 0;">Rekap Kinerja (Matrik V2)</h2>
+                                <button class="btn btn-secondary" onclick="exportRekapJurnalV2()">🖨️ Export Rekap</button>
+                            </div>
+                            
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;">1. Rekap Per Pegawai</h3>
+                            <div id="jv2-rekap-pegawai-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                                <!-- Cards will be injected here -->
+                            </div>
+
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;">2. Rekap Per Indikator Kinerja</h3>
+                            <div class="table-container">
+                                <table class="table" id="admin-jv2-rekap-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Pegawai & Jabatan</th>
+                                            <th>Output / Indikator</th>
+                                            <th>Target (Bulan)</th>
+                                            <th>Realisasi (Disetujui)</th>
+                                            <th>Capaian (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-jv2-rekap-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Sub-tab 2: Persetujuan Jurnal (Lama) -->
                 <div id="admin-subtab-persetujuan" class="admin-subtab-panel" style="display: none;">
                     <div class="glass-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
@@ -1007,7 +1212,7 @@
     <!-- Toast Notifications Container -->
     <div class="toast-container" id="toast-container"></div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=20261216_monthly_export_1"></script>
     <script src="tukin.js"></script>
 <!-- MODAL DETAIL TUKIN -->
             <div id="modal-tukin-detail" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; overflow-y: auto;">
@@ -1016,6 +1221,21 @@
                     <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">Transparansi Perhitungan Tukin</h3>
                     <div id="tukin-detail-content" style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
                     </div>
-                </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL JURNAL V2 (BETA) -->
+    <div id="modal-jv2-detail" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; overflow-y: auto;">
+        <div class="glass-card" style="width: 90%; max-width: 600px; padding: 2rem; border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); margin: 2rem auto; position: relative;">
+            <button onclick="document.getElementById('modal-jv2-detail').style.display='none'" style="position: absolute; right: 1rem; top: 1rem; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">Detail Verifikasi Jurnal V2</h3>
+            <div id="jv2-detail-content" style="font-size: 0.85rem; line-height: 1.6; color: var(--text-primary); margin-bottom: 1.5rem;">
+                <!-- Injected via JS -->
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;" id="jv2-modal-actions">
+                <!-- Actions injected via JS -->
+            </div>
+        </div>
+    </div>
 </body>
 </html>
